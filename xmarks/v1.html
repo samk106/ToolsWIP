@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xmarks Live v1</title>
+<title>Xmarks Live v1a</title>
 <meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,7 @@ body{grid-template-rows:auto 1fr auto}.site-footer{grid-column:1/-1;margin-top:0
 .acts a{font-size:12px;padding:3px 9px;border:1px solid var(--bd);border-radius:999px;color:inherit;text-decoration:none}
 #view img,#view video{display:block;max-width:100%;max-height:80vh;margin:0 auto 8px}#view a{color:inherit}
 #toast{z-index:9}#toast button{margin-left:8px;color:var(--tx);padding:2px 10px}
+.embed{min-height:60px;margin-bottom:8px}.embed>a{color:var(--mu)}.embed .twitter-tweet{margin:0 auto!important}
 </style>
 </head>
 <body>
@@ -161,10 +162,11 @@ function shown(){
 }
 function options(id,first,vals){const v=$(id).value;$(id).innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=vals.includes(v)?v:''}
 function card(p){
-  const long=p.text.length>160||p.text.split('\n').length>6,m=p.items[0];
+  const emb=!p.av&&!p.items.length,long=!emb&&p.text.length>160||p.text.split('\n').length>6,m=p.items[0];
   return `<article class="card ${sel.has(p.id)?'sel':''}" data-id="${p.id}">
-  <div class="who">${bulk?`<input type="checkbox" data-a="sel" aria-label="Select" ${sel.has(p.id)?'checked':''}>`:''}<span class="av">${p.av?`<img src="${esc(p.av)}" alt="">`:esc(p.name[0])}</span><div><b>${esc(p.name)}</b><small>@${esc(p.h)}${p.date?', '+new Date(p.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</small></div></div>
-  <div class="txt ${long&&!open.has(p.id)?'clip':''}">${esc(p.text)}</div>${long?`<button class="link" data-a="more">${open.has(p.id)?'Show less':'Show more'}</button>`:''}
+  <div class="who" ${emb&&!bulk?'hidden':''}>${bulk?`<input type="checkbox" data-a="sel" aria-label="Select" ${sel.has(p.id)?'checked':''}>`:''}<span class="av" ${emb?'hidden':''}>${p.av?`<img src="${esc(p.av)}" alt="">`:esc(p.name[0])}</span><div ${emb?'hidden':''}><b>${esc(p.name)}</b><small>@${esc(p.h)}${p.date?', '+new Date(p.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</small></div></div>
+  ${emb?`<div class="embed" data-tweet="${esc(p.id)}"><a href="${esc(link(p))}" target="_blank" rel="noopener noreferrer">Loading post by @${esc(p.h)}…</a></div>`:''}
+  <div ${p.text?'':'hidden'} class="txt ${long&&!open.has(p.id)?'clip':''}">${esc(p.text)}</div>${long?`<button class="link" data-a="more">${open.has(p.id)?'Show less':'Show more'}</button>`:''}
   ${m?`<button class="media" data-a="view" aria-label="Open media">${m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:''}<span>${kind(p)==='video'?'▶ Video':p.items.length>1?'+'+(p.items.length-1):''}</span></button>`:''}
   ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
   <div class="meta"><span class="pill">${esc(p.cat||'Uncategorised')}</span>${p.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')}</div>
@@ -180,8 +182,19 @@ function render(){
   const rows=shown();
   $('feed').className=list?'list':'';
   $('feed').innerHTML=rows.slice(0,limit).map(card).join('')||`<p>${posts.length?'No bookmarks match. Press Clear to reset the filters.':'No bookmarks yet. Press Import to load a JSON file, or add one by link.'}</p>`;
-  $('next').hidden=rows.length<=limit;$('bulk').hidden=!bulk;$('n').textContent=sel.size+' selected';
+  embeds();$('next').hidden=rows.length<=limit;$('bulk').hidden=!bulk;$('n').textContent=sel.size+' selected';
 }
+let lib;
+function widgets(){
+  return lib||(lib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://platform.twitter.com/widgets.js';s.onload=()=>window.twttr.ready(ok);s.onerror=()=>{lib=null;s.remove();no()};document.head.appendChild(s)}));
+}
+const near=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;const box=e.target,a=box.firstElementChild;near.unobserve(box);
+  const fail=()=>a.textContent='Post could not be shown. Open it on X ↗';
+  widgets().then(t=>{const slot=box.appendChild(document.createElement('div'));
+    return t.widgets.createTweet(box.dataset.tweet,slot,{dnt:true,theme:document.documentElement.dataset.theme==='dark'?'dark':'light'}).then(el=>el?a.remove():fail())}).catch(fail);
+}),{rootMargin:'400px'});
+function embeds(){near.disconnect();document.querySelectorAll('[data-tweet]').forEach(b=>near.observe(b))}
 function form(p){editing=p;$('newOnly').hidden=!!p;$('del').hidden=!p;$('url').value=$('body').value='';$('cat').value=p?p.cat:'';$('tags').value=p?p.tags.join(', '):'';$('note').value=p?p.note:'';$('edit').returnValue='';$('edit').showModal()}
 $('edit').onclose=()=>{
   const r=$('edit').returnValue;
@@ -237,7 +250,7 @@ $('exp').onclick=()=>{
 };
 const setTheme=d=>document.documentElement.dataset.theme=d?'dark':'';
 try{setTheme(localStorage.getItem('hub-theme')==='dark')}catch(e){}
-$('theme').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';setTheme(d);try{localStorage.setItem('hub-theme',d?'dark':'light')}catch(e){}};
+$('theme').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';setTheme(d);try{localStorage.setItem('hub-theme',d?'dark':'light')}catch(e){}render();};
 $('guideBtn').onclick=()=>$('guide').showModal();
 (function(){
   const fail=()=>{render();toast('Storage is unavailable: changes will be lost on reload.')};
