@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xmarks Live v1</title>
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fafafa;--sf:#fff;--tx:#0a0a0a;--mu:#6b6b6b;--bd:#e6e6e6;--tile:#f2f2f2}
+:root[data-theme=dark]{--bg:#0a0a0a;--sf:#141414;--tx:#f5f5f5;--mu:#9a9a9a;--bd:#2a2a2a;--tile:#1f1f1f}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);color:var(--tx);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select,input,textarea{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:7px 11px}
+button{cursor:pointer}button:hover{border-color:var(--tx)}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+[hidden]{display:none!important}
+.pri,button[aria-pressed=true]{background:var(--tx);color:var(--sf);border-color:var(--tx)}
+aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px;padding:16px 12px;border-right:1px solid var(--bd);overflow:auto}
+aside h1{font-size:16px;margin:0 8px 14px}aside h2{font-size:12px;font-weight:500;color:var(--mu);margin:14px 8px 4px}
+.nav{display:flex;justify-content:space-between;border-color:transparent;background:none;text-align:left}
+.nav.on{background:var(--tile);font-weight:600}.nav span{color:var(--mu);font-weight:400}
+.foot{margin-top:auto;display:flex;gap:6px;padding-top:14px}.foot button{flex:1;padding:7px 4px}
+main{padding:16px 20px;min-width:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+#q{flex:1;min-width:180px}
+#bulk{padding:8px;background:var(--tile);border-radius:12px;align-items:center}
+#feed{columns:3 280px;column-gap:14px}
+.card{break-inside:avoid;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.card.sel{border-color:var(--tx);box-shadow:0 0 0 1px var(--tx)}
+.who{display:flex;gap:10px;align-items:center}.who div{flex:1;min-width:0;line-height:1.3}.who small{display:block;color:var(--mu)}
+.av{width:36px;height:36px;border-radius:50%;background:var(--tile);display:grid;place-items:center;font-weight:700;flex:none}
+.txt{white-space:pre-line;margin:10px 0;overflow-wrap:anywhere}
+.clip{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.link{background:none;border:0;padding:0;font-weight:600;text-decoration:underline;margin-bottom:8px}
+.media{display:grid;place-items:center;width:100%;height:170px;margin-bottom:10px;border-radius:10px;color:#fff}
+.meta{font-size:12px;color:var(--mu);border-top:1px solid var(--bd);padding-top:8px}
+.note{font-size:12px;background:var(--tile);border-radius:8px;padding:6px 9px;margin-bottom:8px}
+.acts{display:flex;justify-content:flex-end;gap:4px;margin-top:6px}.acts button{font-size:12px;padding:3px 9px}
+#feed.list{columns:1;max-width:760px}.list .media{height:110px;width:200px}
+.media.tall{height:auto;aspect-ratio:4/5;background:#000!important;padding:0;overflow:hidden}
+.frame{height:100%;aspect-ratio:9/16;display:grid;place-items:center}
+.list .media.tall{height:250px;width:200px}
+#view .media.tall{height:80vh;aspect-ratio:auto}
+dialog{background:var(--sf);color:var(--tx);border:1px solid var(--bd);border-radius:16px;width:min(420px,92vw)}
+dialog label{display:block;margin-bottom:10px;font-size:12px;color:var(--mu)}dialog label>*{display:block;width:100%;margin-top:3px;font-size:14px;color:var(--tx)}
+#view{width:min(900px,94vw);padding:10px}#view .media{height:70vh;margin:0}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--sf);padding:8px 14px;border-radius:10px}
+@media(max-width:720px){body{display:block}aside{position:static;height:auto}}
+/* Web Tools theme */
+body{display:grid;grid-template-columns:260px 1fr;grid-template-rows:auto 1fr;-webkit-font-smoothing:antialiased}
+header{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 24px;background:var(--sf);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:center;gap:12px}.back{color:var(--mu);text-decoration:none;font-size:13.6px;font-weight:500}.back:hover{color:var(--tx)}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--tx);color:var(--bg);display:grid;place-items:center;font-weight:700}
+header h1{margin:0;font-size:17.6px;letter-spacing:-.01em}
+.pill{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--tile);color:var(--mu)}
+button,select,input{border-radius:999px;font-size:13.5px}button{font-weight:500}textarea,.media,#view .media{border-radius:12px}
+#theme{width:40px;height:40px;padding:0;display:grid;place-items:center}
+#theme .sun,:root[data-theme=dark] #theme .moon{display:none}:root[data-theme=dark] #theme .sun{display:block}
+aside{background:var(--sf)}.nav{border-radius:12px}.nav.on{border-color:var(--tx)}
+main{padding:20px 24px}.card{border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0}.acts{border-top:1px solid var(--bd);padding-top:8px;margin-top:10px}
+.seg{display:inline-flex;padding:2px;border:1px solid var(--bd);border-radius:999px;background:var(--sf)}.seg button{border:0;padding:5px 12px;font-size:12.8px}
+@media(max-width:720px){body{display:block}header{padding:12px 16px}main{padding:16px}}
+.hacts{display:flex;gap:8px}#guideBtn{width:40px;height:40px;padding:0;font-weight:700}
+#guide{margin:0 0 0 auto;height:100%;max-height:100%;width:min(420px,100%);border-width:0 0 0 1px;border-radius:0;padding:18px}
+#guide::backdrop{background:rgba(0,0,0,.35)}
+body{grid-template-rows:auto 1fr auto}.site-footer{grid-column:1/-1;margin-top:0!important;background:var(--sf)}
+.av{overflow:hidden}.av img{width:100%;height:100%;object-fit:cover}
+.media{position:relative;padding:0;overflow:hidden;background:var(--tile)}.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media.tall img{object-fit:contain}.media span{position:relative;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 10px}.media span:empty{display:none}
+.acts a{font-size:12px;padding:3px 9px;border:1px solid var(--bd);border-radius:999px;color:inherit;text-decoration:none}
+#view img,#view video{display:block;max-width:100%;max-height:80vh;margin:0 auto 8px}#view a{color:inherit}
+#toast{z-index:9}#toast button{margin-left:8px;color:var(--tx);padding:2px 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true">🔖</div><h1>Xmarks</h1><span class="pill">Text Tools</span></div>
+  <div class="hacts"><button id="guideBtn" aria-label="Guide" title="Guide" aria-haspopup="dialog">?</button><button id="theme" aria-label="Toggle theme" title="Toggle theme"><svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div>
+</header>
+<aside>
+  <div id="side"></div>
+  <div class="foot"><button id="imp">Import</button><button id="exp">Export</button></div>
+</aside>
+<main>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Search text, author or note" aria-label="Search">
+    <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="au">Author A–Z</option></select>
+    <button class="pri" id="add">+ Add bookmark</button>
+  </div>
+  <div class="bar">
+    <select id="media" aria-label="Media type"><option value="">All types</option><option value="text">Text only</option><option value="photo">Photo</option><option value="video">Video</option></select>
+    <select id="date" aria-label="Date"><option value="">All time</option><option value="2026">2026</option><option value="2025">2025</option></select>
+    <select id="tag" aria-label="Tag"></select>
+    <button id="clear">Clear</button><button id="bulkBtn" aria-pressed="false">Bulk edit</button><span class="seg" role="group" aria-label="View"><button id="grid" aria-pressed="true">Grid</button><button id="rows" aria-pressed="false">List</button></span>
+  </div>
+  <div class="bar" id="bulk" hidden>
+    <b id="n"></b><button id="all">Select all shown</button>
+    <input id="bcat" placeholder="Category" aria-label="Category for selected"><input id="btag" placeholder="Add tag" aria-label="Tag to add"><button class="pri" id="apply">Apply</button><button id="bdel">Delete</button>
+  </div>
+  <div id="feed"></div>
+  <button id="next" hidden>Show more bookmarks</button><input id="file" type="file" accept=".json,application/json" hidden>
+</main>
+<dialog id="edit"><form method="dialog">
+  <div id="newOnly"><label>Post link<input id="url" placeholder="https://x.com/name/status/123"></label><label>Short text<textarea id="body" rows="3"></textarea></label></div>
+  <label>Category<input id="cat" list="cats"></label><datalist id="cats"></datalist>
+  <label>Tags, separated by commas<input id="tags"></label>
+  <label>Note<textarea id="note" rows="2"></textarea></label>
+  <div class="acts"><button id="del" value="del" style="margin-right:auto">Delete</button><button value="no">Cancel</button><button class="pri" value="ok">Save</button></div>
+</form></dialog>
+<dialog id="view"></dialog>
+<dialog id="guide" aria-labelledby="gt"><h2 id="gt">How Xmarks works</h2>
+<p><b>Add:</b> use “+ Add bookmark” and paste a post link.</p>
+<p><b>Organise:</b> Edit a card to set its category, tags and note, or use Bulk edit for several.</p>
+<p><b>Find:</b> search, filter, or pick a category or tag in the sidebar.</p>
+<p><b>Import:</b> a twitter-web-exporter JSON file or an Xmarks backup. Re-importing keeps your categories, tags and notes.</p><p><b>Backup:</b> data is saved only in this browser, so use Export regularly.</p>
+<form method="dialog" class="acts"><button>Close</button></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+let posts=[],cur='all',list=false,bulk=false,editing=null,limit=60,db=null,undo=null;
+const sel=new Set(),open=new Set();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const web=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:'';
+const split=s=>[...new Set(s.split(',').map(t=>t.trim().replace(/^#/,'')).filter(Boolean))];
+const kind=p=>p.items.some(m=>m.type!=='photo')?'video':p.items.length?'photo':'text';
+const link=p=>web(p.url)||`https://x.com/${encodeURIComponent(p.h)}/status/${encodeURIComponent(p.id)}`;
+function toast(t,u){undo=u||null;$('toast').innerHTML=esc(t)+(u?' <button id="undo">Undo</button>':'');$('toast').hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').hidden=true,u?8000:3000)}
+function write(put,del=[]){
+  if(!db)return toast('Storage is unavailable: changes will be lost on reload. Export a backup.');
+  const tx=db.transaction('posts','readwrite'),s=tx.objectStore('posts');
+  put.forEach(p=>s.put(p));del.forEach(id=>s.delete(id));
+  tx.onerror=tx.onabort=()=>toast('Could not save. Export a backup now.');
+}
+function day(v){const s=String(v||'');if(/^\d{4}-\d\d-\d\d/.test(s))return s.slice(0,10);const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10)}
+function clean(r){
+  if(!r||!/^\d+$/.test(String(r.id)))return null;
+  const items=(Array.isArray(r.items)?r.items:Array.isArray(r.media)?r.media:[]).map(m=>({type:String(m.type||'photo'),thumb:web(m.thumb||String(m.thumbnail||'').replace('name=thumb','name=small')),src:web(m.src||m.original)})).filter(m=>m.thumb||m.src);
+  const h=String(r.h||r.screen_name||'unknown');
+  return{id:String(r.id),name:String(r.name||h),h,date:day(r.date||r.created_at),text:String(r.text??r.full_text??''),av:web(r.av||r.profile_image_url),url:web(r.url),items,
+    cat:String(r.cat||''),tags:Array.isArray(r.tags)?r.tags.map(String):[],note:String(r.note||'')};
+}
+function merge(rows){
+  const map=new Map(posts.map(p=>[p.id,p])),put=new Map();let added=0,updated=0,skipped=0;
+  rows.forEach(r=>{const n=clean(r);if(!n)return skipped++;const o=map.get(n.id);
+    if(o){updated++;Object.assign(n,{cat:o.cat||n.cat,tags:[...new Set([...o.tags,...n.tags])],note:o.note||n.note,text:n.text||o.text,date:n.date||o.date,av:n.av||o.av,items:n.items.length?n.items:o.items})}else added++;
+    map.set(n.id,n);put.set(n.id,n)});
+  posts=[...map.values()];write([...put.values()]);render();
+  toast(`${added} added, ${updated} updated${skipped?`, ${skipped} skipped`:''}`);
+}
+function remove(ids){
+  const gone=posts.filter(p=>ids.has(p.id));posts=posts.filter(p=>!ids.has(p.id));write([],gone.map(p=>p.id));sel.clear();render();
+  toast(gone.length+' deleted',()=>{merge(gone)});
+}
+function shown(){
+  const q=$('q').value.toLowerCase(),m=$('media').value,d=$('date').value,t=$('tag').value,s=$('sort').value;
+  return posts.filter(p=>(cur==='all'||(cur===''?!p.cat:p.cat===cur))&&(!m||kind(p)===m)&&p.date.startsWith(d)&&(!t||p.tags.includes(t))&&[p.text,p.name,p.h,p.note].join(' ').toLowerCase().includes(q))
+    .sort((a,b)=>s==='au'?a.name.localeCompare(b.name):(s==='old'?1:-1)*(a.date.localeCompare(b.date)||a.id.length-b.id.length||a.id.localeCompare(b.id)));
+}
+function options(id,first,vals){const v=$(id).value;$(id).innerHTML=`<option value="">${first}</option>`+vals.map(x=>`<option>${esc(x)}</option>`).join('');$(id).value=vals.includes(v)?v:''}
+function card(p){
+  const long=p.text.length>160||p.text.split('\n').length>6,m=p.items[0];
+  return `<article class="card ${sel.has(p.id)?'sel':''}" data-id="${p.id}">
+  <div class="who">${bulk?`<input type="checkbox" data-a="sel" aria-label="Select" ${sel.has(p.id)?'checked':''}>`:''}<span class="av">${p.av?`<img src="${esc(p.av)}" alt="">`:esc(p.name[0])}</span><div><b>${esc(p.name)}</b><small>@${esc(p.h)}${p.date?', '+new Date(p.date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</small></div></div>
+  <div class="txt ${long&&!open.has(p.id)?'clip':''}">${esc(p.text)}</div>${long?`<button class="link" data-a="more">${open.has(p.id)?'Show less':'Show more'}</button>`:''}
+  ${m?`<button class="media" data-a="view" aria-label="Open media">${m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:''}<span>${kind(p)==='video'?'▶ Video':p.items.length>1?'+'+(p.items.length-1):''}</span></button>`:''}
+  ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
+  <div class="meta"><span class="pill">${esc(p.cat||'Uncategorised')}</span>${p.tags.map(t=>'<span>#'+esc(t)+'</span>').join('')}</div>
+  <div class="acts"><button data-a="edit">Edit</button><button data-a="copy">Copy</button><a href="${esc(link(p))}" target="_blank" rel="noopener noreferrer">Open on X</a></div></article>`;
+}
+function render(){
+  const cats=[...new Set(posts.map(p=>p.cat).filter(Boolean))].sort(),tags=[...new Set(posts.flatMap(p=>p.tags))].sort();
+  if(cur&&cur!=='all'&&!cats.includes(cur))cur='all';
+  options('tag','All tags',tags);options('date','All time',[...new Set(posts.map(p=>p.date.slice(0,4)).filter(Boolean))].sort().reverse());
+  const nav=(k,l,n)=>`<button class="nav ${cur===k?'on':''}" style="width:100%" data-cat="${esc(k)}">${esc(l)}<span>${n}</span></button>`;
+  $('side').innerHTML=nav('all','All bookmarks',posts.length)+nav('','Uncategorised',posts.filter(p=>!p.cat).length)+'<h2>Categories</h2>'+cats.map(c=>nav(c,c,posts.filter(p=>p.cat===c).length)).join('')+'<h2>Tags</h2>'+tags.map(t=>`<button data-tag="${esc(t)}" aria-pressed="${$('tag').value===t}" style="margin:0 4px 4px 0;font-size:12px;padding:2px 9px">#${esc(t)}</button>`).join('');
+  $('cats').innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join('');
+  const rows=shown();
+  $('feed').className=list?'list':'';
+  $('feed').innerHTML=rows.slice(0,limit).map(card).join('')||`<p>${posts.length?'No bookmarks match. Press Clear to reset the filters.':'No bookmarks yet. Press Import to load a JSON file, or add one by link.'}</p>`;
+  $('next').hidden=rows.length<=limit;$('bulk').hidden=!bulk;$('n').textContent=sel.size+' selected';
+}
+function form(p){editing=p;$('newOnly').hidden=!!p;$('del').hidden=!p;$('url').value=$('body').value='';$('cat').value=p?p.cat:'';$('tags').value=p?p.tags.join(', '):'';$('note').value=p?p.note:'';$('edit').returnValue='';$('edit').showModal()}
+$('edit').onclose=()=>{
+  const r=$('edit').returnValue;
+  if(r==='del')return remove(new Set([editing.id]));
+  if(r!=='ok')return;
+  const v={cat:$('cat').value.trim(),tags:split($('tags').value),note:$('note').value.trim()};
+  if(editing){Object.assign(editing,v);write([editing]);render();return toast('Saved')}
+  const m=$('url').value.match(/(?:x|twitter)\.com\/(\w+)\/status\/(\d+)/);
+  if(!m)return toast('Not added: paste a full post link.');
+  merge([{...v,id:m[2],h:m[1],date:new Date().toISOString(),text:$('body').value}]);
+};
+function view(p){
+  $('view').innerHTML=p.items.map(m=>m.type==='photo'?`<img src="${esc(m.src||m.thumb)}" alt="">`:`<video src="${esc(m.src)}" poster="${esc(m.thumb)}" controls playsinline ${m.type==='animated_gif'?'loop':''}></video>`).join('')+`<p>If media does not load, <a href="${esc(link(p))}" target="_blank" rel="noopener noreferrer">open the post on X</a>.</p><form method="dialog" class="acts"><button>Close</button></form>`;
+  $('view').showModal();
+}
+$('view').onclose=()=>$('view').innerHTML='';
+document.addEventListener('load',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.card .media')&&i.naturalHeight>i.naturalWidth*1.3)i.parentNode.classList.add('tall')},true);
+document.addEventListener('click',e=>{
+  const t=e.target,c=t.closest('[data-cat]'),g=t.closest('[data-tag]'),b=t.closest('[data-a]'),el=t.closest('.card');
+  if(t.id==='undo'&&undo){const u=undo;undo=null;u()}
+  if(c){cur=c.dataset.cat;limit=60;render()}
+  if(g){$('tag').value=$('tag').value===g.dataset.tag?'':g.dataset.tag;render()}
+  if(!b||!el)return;
+  const a=b.dataset.a,p=posts.find(x=>x.id===el.dataset.id),flip=s=>{s.has(p.id)?s.delete(p.id):s.add(p.id);render()};
+  if(a==='sel')flip(sel);if(a==='more')flip(open);if(a==='edit')form(p);if(a==='view')view(p);
+  if(a==='copy')navigator.clipboard?.writeText(p.text+'\n'+link(p)).then(()=>toast('Copied'),()=>toast('Copy was blocked'));
+});
+['q','sort','media','date','tag'].forEach(i=>$(i).oninput=()=>{limit=60;render()});
+$('next').onclick=()=>{limit+=60;render()};
+$('clear').onclick=()=>{['q','media','date','tag'].forEach(i=>$(i).value='');cur='all';render()};
+$('add').onclick=()=>form(null);
+['grid','rows'].forEach(i=>$(i).onclick=()=>{list=i==='rows';$('grid').setAttribute('aria-pressed',!list);$('rows').setAttribute('aria-pressed',list);render()});
+$('bulkBtn').onclick=function(){bulk=!bulk;sel.clear();this.setAttribute('aria-pressed',bulk);render()};
+$('all').onclick=()=>{shown().forEach(p=>sel.add(p.id));render()};
+$('apply').onclick=()=>{
+  const c=$('bcat').value.trim(),tg=split($('btag').value);
+  if(!sel.size||!(c||tg.length))return toast('Select posts and enter a category or tag.');
+  const hit=posts.filter(p=>sel.has(p.id));
+  hit.forEach(p=>{if(c)p.cat=c;p.tags=[...new Set([...p.tags,...tg])]});
+  write(hit);sel.clear();$('bcat').value=$('btag').value='';render();toast(hit.length+' updated');
+};
+$('bdel').onclick=()=>sel.size?remove(new Set(sel)):toast('Select posts first.');
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const j=JSON.parse(await f.text()),rows=Array.isArray(j)?j:j.app==='xmarks'?j.posts:null;if(!Array.isArray(rows))throw 0;merge(rows)}
+  catch(x){toast('Import failed: use an Xmarks backup or a twitter-web-exporter JSON file.')}
+};
+$('exp').onclick=()=>{
+  if(!posts.length)return toast('Nothing to export yet.');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'xmarks',version:1,posts},null,1)],{type:'application/json'}));
+  a.download='xmarks-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+const setTheme=d=>document.documentElement.dataset.theme=d?'dark':'';
+try{setTheme(localStorage.getItem('hub-theme')==='dark')}catch(e){}
+$('theme').onclick=()=>{const d=document.documentElement.dataset.theme!=='dark';setTheme(d);try{localStorage.setItem('hub-theme',d?'dark':'light')}catch(e){}};
+$('guideBtn').onclick=()=>$('guide').showModal();
+(function(){
+  const fail=()=>{render();toast('Storage is unavailable: changes will be lost on reload.')};
+  try{
+    const r=indexedDB.open('xmarks',1);
+    r.onupgradeneeded=()=>r.result.createObjectStore('posts',{keyPath:'id'});
+    r.onsuccess=()=>{db=r.result;const q=db.transaction('posts').objectStore('posts').getAll();q.onsuccess=()=>{posts=q.result;render()};q.onerror=fail;navigator.storage?.persist?.()};
+    r.onerror=fail;
+  }catch(e){fail()}
+})();
+</script>
+<!-- ===== Tools Hub sitewide footer (v1) + shared analytics ===== -->
+<style>
+  .site-footer{flex:none;margin-top:40px;border-top:1px solid var(--border,var(--bd,#e5e5e5));font:13px/1.5 Inter,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--muted,var(--mu,#6b6b6b))}
+  .site-footer .sf-in{max-width:1280px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;justify-content:space-between;gap:8px 24px}
+  .site-footer nav{display:flex;flex-wrap:wrap;gap:0 20px}
+  .site-footer a{color:inherit;text-decoration:none;padding:4px 0}
+  .site-footer a:hover{color:var(--text,var(--fg,#0a0a0a));text-decoration:underline}
+  .site-footer a:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:2px}
+  @media(max-width:639px){
+    .site-footer .sf-in{flex-direction:column;padding:16px;text-align:center}
+    .site-footer nav{order:1;justify-content:center}
+    .site-footer .sf-c{order:2}
+  }
+</style>
+<footer class="site-footer">
+  <div class="sf-in">
+    <span class="sf-c">© <span id="sfYear">2026</span> Tools Hub</span>
+    <nav aria-label="Footer"><a href="/">Home</a><a href="/about.html">About</a><a href="/tools/">Tools</a><a href="/contact.html">Contact us</a></nav>
+  </div>
+</footer>
+<script>try{document.getElementById('sfYear').textContent=new Date().getFullYear()}catch(e){}</script>
+<script src="/js/analytics.js" defer></script>
+<!-- ===== end sitewide footer ===== -->
+</body>
+</html>
